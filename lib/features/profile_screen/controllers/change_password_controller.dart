@@ -97,8 +97,8 @@ class ChangePasswordController {
       debugPrint('Đổi mật khẩu cho user: $userId');
       debugPrint('Mật khẩu hiện tại: $currentPassword');
 
-      // Tạo URL đầy đủ với baseUrl
-      final fullUrl = 'https://movieticketsv1.runasp.net/api/account/change-password';
+      // Tạo URL đầy đủ với baseUrl Node backend
+      final fullUrl = '${ApiConstants.baseUrl}${ApiConstants.changePasswordEndpoint}';
 
       // Cập nhật header với token
       dio.options.headers['Authorization'] = 'Bearer $token';
@@ -106,16 +106,14 @@ class ChangePasswordController {
       // In thông tin để debug
       debugPrint('Gọi API đổi mật khẩu với URL đầy đủ: $fullUrl');
 
-      // Tạo request body đúng cấu trúc - CHỈ gửi các trường API yêu cầu
+      // Tạo request body đúng cấu trúc theo backend Node (không cần userId/confirm)
       final passwordData = {
-        'userId': userId,
         'currentPassword': currentPassword,
         'newPassword': newPassword,
-        'confirmPassword': newPassword
       };
 
       // Thay vì sử dụng service, gọi trực tiếp bằng Dio để có thể debug tốt hơn
-      final response = await dio.post(
+      final response = await dio.put(
         fullUrl,  // Dùng URL đầy đủ
         data: passwordData,
         options: Options(

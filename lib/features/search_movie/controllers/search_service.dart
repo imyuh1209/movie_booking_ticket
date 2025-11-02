@@ -10,8 +10,8 @@ part 'search_service.g.dart';
 abstract class SearchService {
   factory SearchService(Dio dio, {String baseUrl}) = _SearchService;
 
-  @GET(ApiConstants.moviesEndpoint)
+  @GET(ApiConstants.searchMoviesEndpoint)
   Future<BaseResponse<List<MovieModel>>> searchMovies(
-    @Query('Search') String query,
+    @Query('keyword') String query,
   );
 }

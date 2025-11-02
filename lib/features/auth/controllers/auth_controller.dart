@@ -1,10 +1,9 @@
 
 
 import 'package:dio/dio.dart';
-import 'package:movie_booking_ticket/core/models/auth/login_model.dart';
-import 'package:movie_booking_ticket/core/models/auth/register_model.dart';
 import 'package:movie_booking_ticket/core/models/auth/user_model.dart';
 import 'package:movie_booking_ticket/features/auth/controllers/auth_service.dart';
+import 'package:movie_booking_ticket/core/constants/constants.dart';
 
 class AuthController {
   final AuthService _authService;
@@ -13,18 +12,60 @@ class AuthController {
   AuthController({required this.dio}) : _authService = AuthService(dio);
 
   Future<UserModel> login(String userName, String password) async {
-    final loginModel = LoginModel(userName: userName, password: password);
-    return await _authService.login(loginModel);
+    // Map username input to email for Node backend
+    final payload = {
+      'email': userName,
+      'password': password,
+    };
+
+    final response = await dio.post(ApiConstants.loginEndpoint, data: payload);
+    final data = response.data;
+
+    final token = data['token'] ?? data['data']?['token'];
+    final user = data['user'] ?? data['data']?['user'] ?? data['data'];
+
+    // Fallback expireTime: +7 days since backend doesn't return it
+    final expire = DateTime.now().add(const Duration(days: 7)).toUtc().toIso8601String();
+
+    return UserModel(
+      userId: user?['id']?.toString(),
+      userName: user?['name'],
+      email: user?['email'] ?? userName,
+      fullName: user?['name'],
+      avatarUrl: user?['avatar'],
+      phoneNumber: user?['phone']?.toString(),
+      jwtToken: token,
+      expireTime: expire,
+      role: user?['role']?.toString(),
+    );
   }
 
   Future<UserModel> register(String userName, String email, String password, String confirmPassword) async {
-    final registerModel = RegisterModel(
-        userName: userName,
-        email: email,
-        password: password,
-        confirmPassword: confirmPassword
+    final payload = {
+      'name': userName,
+      'email': email,
+      'password': password,
+      'phone': '',
+    };
+
+    final response = await dio.post(ApiConstants.registerEndpoint, data: payload);
+    final data = response.data;
+
+    final token = data['token'] ?? data['data']?['token'];
+    final user = data['user'] ?? data['data']?['user'] ?? data['data'];
+    final expire = DateTime.now().add(const Duration(days: 7)).toUtc().toIso8601String();
+
+    return UserModel(
+      userId: user?['id']?.toString(),
+      userName: user?['name'] ?? userName,
+      email: user?['email'] ?? email,
+      fullName: user?['name'] ?? userName,
+      avatarUrl: user?['avatar'],
+      phoneNumber: user?['phone']?.toString(),
+      jwtToken: token,
+      expireTime: expire,
+      role: user?['role']?.toString(),
     );
-    return await _authService.register(registerModel);
   }
 
   Future<bool> verifyEmail(String email, String token) async {

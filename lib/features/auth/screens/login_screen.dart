@@ -136,7 +136,12 @@ class _LoginScreenState extends State<LoginScreen> {
               setState(() {
                 _isLoading = false;
               });
-              context.go('/home');
+              final role = state.user?.role?.toLowerCase();
+              if (role == 'admin') {
+                context.go('/admin');
+              } else {
+                context.go('/home');
+              }
             } else if (state.status == AuthStateStatus.error) {
               setState(() {
                 _isLoading = false;

@@ -11,6 +11,6 @@ abstract class ChangePasswordService {
 
   Dio get client;
 
-  @POST(ApiConstants.changePasswordEndpoint)
+  @PUT(ApiConstants.changePasswordEndpoint)
   Future<void> changePassword(@Body() Map<String, dynamic> passwordData);
 }

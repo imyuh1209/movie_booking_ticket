@@ -14,6 +14,10 @@ import 'package:movie_booking_ticket/features/detail_movie/screens/detail_movie_
 import 'package:movie_booking_ticket/features/my_ticket_movie/screens/ticket_movie_screen.dart';
 import 'package:movie_booking_ticket/features/select_seat_movie/screens/select_seat_movie_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movie_booking_ticket/features/admin/screens/admin_dashboard_screen.dart';
+import 'package:movie_booking_ticket/features/admin/screens/admin_create_user_screen.dart';
+import 'package:movie_booking_ticket/features/admin/screens/admin_create_movie_screen.dart';
+import 'package:movie_booking_ticket/features/admin/screens/admin_create_showtime_screen.dart';
 
 import '../../features/auth/bloc/auth_bloc.dart';
 import '../../features/auth/screens/verification_success_screen.dart';
@@ -26,6 +30,11 @@ GoRouter appRouter(String initialRoute) {
       // GoRoute(path: '/auth_check', builder: (context, state) => AuthCheckScreen()),
       GoRoute(path: '/', builder: (context, state) => LoginScreen()),
       GoRoute(path: '/register', builder: (context, state) => RegisterScreen()),
+      GoRoute(path: '/admin', builder: (context, state) => const AdminDashboardScreen(), routes: [
+        GoRoute(path: 'users/create', builder: (context, state) => const AdminCreateUserScreen()),
+        GoRoute(path: 'movies/create', builder: (context, state) => const AdminCreateMovieScreen()),
+        GoRoute(path: 'showtimes/create', builder: (context, state) => const AdminCreateShowtimeScreen()),
+      ]),
       GoRoute(
         path: '/home',
         builder: (context, state) => HomeScreen(),

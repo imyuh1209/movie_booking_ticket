@@ -27,7 +27,12 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state.status == AuthStateStatus.authenticated) {
-          context.go('/home');
+          final role = state.user?.role?.toLowerCase();
+          if (role == 'admin') {
+            context.go('/admin');
+          } else {
+            context.go('/home');
+          }
         }
         else if (state.status == AuthStateStatus.unauthenticated) {
           context.go('/');

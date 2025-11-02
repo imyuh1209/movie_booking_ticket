@@ -209,7 +209,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             // Hiển thị loading indicator
           } else if (state.status == AuthStateStatus.authenticated) {
             print("log: auth success, navigating to home");
-            context.go('/home');
+            final role = state.user?.role?.toLowerCase();
+            if (role == 'admin') {
+              context.go('/admin');
+            } else {
+              context.go('/home');
+            }
           } else if (state.status == AuthStateStatus.verification) {
             // Hiển thị thông báo xác thực email
             setState(() {

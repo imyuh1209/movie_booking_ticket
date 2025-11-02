@@ -83,14 +83,28 @@ class EditProfileController {
     await _ensureInitialized();
 
     try {
-      debugPrint('Đang lấy thông tin người dùng với userId: $userId');
-      // Gọi trực tiếp API để luôn lấy thông tin mới nhất
+      debugPrint('Đang lấy thông tin người dùng hiện tại qua token');
+      // Gọi trực tiếp /auth/me để lấy thông tin từ token
       final response = await _dio.get(
-        ApiConstants.getProfileEndpoint.replaceAll('{userId}', userId),
+        '${ApiConstants.baseUrl}${ApiConstants.getProfileEndpoint}',
+        options: Options(headers: {
+          'Authorization': 'Bearer ${await SaveTokenUserService.getAccessToken()}',
+          'Content-Type': 'application/json',
+        }),
       );
 
       if (response.statusCode == 200) {
-        final userProfile = UserModel.fromJson(response.data);
+        // Chuẩn hóa dữ liệu từ backend Node sang UserModel của app
+        final data = response.data['data'] ?? response.data;
+        final userProfile = UserModel(
+          userId: data['id']?.toString(),
+          userName: data['name'],
+          email: data['email'],
+          fullName: data['name'],
+          avatarUrl: data['avatar'],
+          phoneNumber: data['phone']?.toString(),
+          jwtToken: await SaveTokenUserService.getAccessToken(),
+        );
 
         // Cập nhật vào local storage
         await SaveTokenUserService.saveUser(userProfile);
@@ -121,7 +135,7 @@ class EditProfileController {
     required String userId,
     required String fullName,
     required String phoneNumber,
-    required String avatarUrl,
+    String? avatarUrl,
   }) async {
     await _ensureInitialized();
 
@@ -133,10 +147,9 @@ class EditProfileController {
       debugPrint('avatarUrl: $avatarUrl');
 
       final userData = {
-        'userId': userId,
-        'fullName': fullName,
-        'phoneNumber': phoneNumber,
-        'avatarUrl': avatarUrl,
+        // Backend Node yêu cầu: name, email (tuỳ), phone
+        'name': fullName,
+        'phone': phoneNumber,
       };
 
       // Thêm retry logic để thử lại nếu thất bại
@@ -145,10 +158,28 @@ class EditProfileController {
 
       while (retryCount <= maxRetries) {
         try {
-          final updatedUser = await _editProfileService.updateProfile(userData);
+          // Gọi trực tiếp API Node để cập nhật thông tin
+          final response = await _dio.put(
+            '${ApiConstants.baseUrl}${ApiConstants.updateProfileEndpoint}',
+            data: userData,
+            options: Options(headers: {
+              'Authorization': 'Bearer ${await SaveTokenUserService.getAccessToken()}',
+              'Content-Type': 'application/json',
+            }),
+          );
+
+          final data = response.data['data'] ?? response.data;
+          final updatedUser = UserModel(
+            userId: (data['id'] ?? userId)?.toString(),
+            userName: data['name'] ?? fullName,
+            email: data['email'],
+            fullName: data['name'] ?? fullName,
+            avatarUrl: data['avatar'] ?? avatarUrl,
+            phoneNumber: (data['phone'] ?? phoneNumber)?.toString(),
+            jwtToken: await SaveTokenUserService.getAccessToken(),
+          );
 
           debugPrint('Cập nhật thành công, đang lưu vào local storage');
-          // Save the updated user to local storage
           await SaveTokenUserService.saveUser(updatedUser);
 
           return updatedUser;

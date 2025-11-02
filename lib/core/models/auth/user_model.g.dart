@@ -15,6 +15,7 @@ UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
   phoneNumber: json['phoneNumber'] as String?,
   jwtToken: json['jwtToken'] as String?,
   expireTime: json['expireTime'] as String?,
+  role: json['role'] as String?,
 );
 
 Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
@@ -26,4 +27,5 @@ Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
   'phoneNumber': instance.phoneNumber,
   'jwtToken': instance.jwtToken,
   'expireTime': instance.expireTime,
+  'role': instance.role,
 };

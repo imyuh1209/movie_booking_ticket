@@ -21,6 +21,8 @@ class UserModel {
 
   final String? expireTime;
 
+  final String? role;
+
   UserModel({
    this.userId,
     this.userName,
@@ -30,6 +32,7 @@ class UserModel {
     this.phoneNumber,
     this.jwtToken,
     this.expireTime,
+    this.role,
   });
 
   UserModel copyWith({
@@ -41,6 +44,7 @@ class UserModel {
     String? phoneNumber,
     String? jwtToken,
     String? expireTime,
+    String? role,
   }) {
     return UserModel(
       userId: userId ?? this.userId,
@@ -51,6 +55,7 @@ class UserModel {
       phoneNumber: phoneNumber ?? this.phoneNumber,
       jwtToken: jwtToken ?? this.jwtToken,
       expireTime: expireTime ?? this.expireTime,
+      role: role ?? this.role,
     );
   }
 

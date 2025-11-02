@@ -1,25 +1,25 @@
 class ApiConstants {
   // Base URL API
-  static const String baseUrl = 'https://movieticketsv1.runasp.net/api';
+  // Web: dùng localhost
+  // Mobile emulator: có thể chuyển thành 10.0.2.2 khi cần
+  static const String baseUrl = 'http://localhost:5000/api';
 
-  // endpoint movies
+  // Movies
   static const String moviesEndpoint = '/movies';
-  static const String movieTicketEndpoint = '/orders/movies/{userId}';
-  static const String myTicketEndpoint =
-      '/orders/movies/{userId}/tickets/{movieId}';
+  static const String searchMoviesEndpoint = '/movies/search';
 
-  // endpoint booking
+  // Tickets
+  static const String ticketsEndpoint = '/tickets';
+  static const String myTicketEndpoint = '/orders/movies/{userId}';
+  static const String movieTicketEndpoint = '/orders/movies/{userId}';
   static const String bookingsEndpoint = '/bookings';
 
-  // endpoint ticket
-  static const String ticketsEndpoint = '/tickets';
-
-  // endpoint account
-  static const String registerEndpoint = '/account/register';
-  static const String loginEndpoint = '/account/login';
-  static const String getProfileEndpoint = '/account/{userId}';
-  static const String updateProfileEndpoint = '/account/update-info';
+  // Auth (Node backend)
+  static const String registerEndpoint = '/auth/register';
+  static const String loginEndpoint = '/auth/login';
+  static const String getProfileEndpoint = '/auth/me';
+  static const String updateProfileEndpoint = '/auth/updatedetails';
+  static const String changePasswordEndpoint = '/auth/updatepassword';
   static const String updateAvatarEndpoint = '/account/update-avatar';
-  static const String changePasswordEndpoint = '/account/change-password';
   // --------------------------------------------------------
 }
